@@ -11,6 +11,12 @@ variable "SPRING_MONGODB_URI" {
 }
 
 
+variable "public_key" {
+  description = "SSH public key for the EC2 key pair. Set via TF_VAR_public_key in CI; falls back to ~/.ssh/aries-key.pub locally."
+  type        = string
+  default     = null
+}
+
 variable "region" {
   description = "AWS region"
   type        = string
