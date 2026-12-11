@@ -8,8 +8,10 @@ import org.springframework.security.core.userdetails.UserDetails;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -28,8 +30,13 @@ public class User implements UserDetails {
     @NotBlank(message = "password cannot be empty")
     private String password;
 
-    @NotBlank(message = "authorities must be set")
-    private Set<SimpleGrantedAuthority> authorities;
+    /**
+     * Stored as plain strings (e.g. ["ADMIN","USER"]). Storing
+     * SimpleGrantedAuthority objects wrote {role: ...} sub-documents that Spring
+     * Data could not map back when reading the user.
+     */
+    @NotEmpty(message = "authorities must be set")
+    private Set<String> authorities;
 
     @NotBlank(message = "Firstname must not be empty")
     @Size(min = 3, max = 50, message = "Firstname must be between 3-50 characters")
@@ -79,24 +86,26 @@ public class User implements UserDetails {
 
     @Override
     @JsonIgnore
-    public @NotBlank(message = "authorities must be set") Set<SimpleGrantedAuthority>
-    getAuthorities() {
-        return this.authorities;
-    }
-
-    public void setAuthorities(Set<String> authorities) {
-        this.authorities =
-            authorities.stream().map(SimpleGrantedAuthority::new).collect(Collectors.toSet());
-    }
-
-    public Set<String> getAuthoritiesNames() {
-        if (this.authorities==null) {
+    public Set<SimpleGrantedAuthority> getAuthorities() {
+        if (this.authorities == null) {
             return Collections.emptySet();
         }
 
         return this.authorities.stream()
-            .map(SimpleGrantedAuthority::getAuthority)
+            .map(SimpleGrantedAuthority::new)
             .collect(Collectors.toSet());
+    }
+
+    public void setAuthorities(Set<String> authorities) {
+        this.authorities = new HashSet<>(authorities);
+    }
+
+    public Set<String> getAuthoritiesNames() {
+        if (this.authorities == null) {
+            return Collections.emptySet();
+        }
+
+        return new HashSet<>(this.authorities);
     }
 
     @Override

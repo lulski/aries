@@ -15,12 +15,12 @@ import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
-import com.lulski.aries.post.exception.BadRequestException;
-import com.lulski.aries.post.exception.DatabaseAccessException;
-import com.lulski.aries.post.exception.NetworkTimeoutException;
+import com.lulski.aries.shared.exception.BadRequestException;
+import com.lulski.aries.shared.exception.DatabaseAccessException;
+import com.lulski.aries.shared.exception.NetworkTimeoutException;
 import com.lulski.aries.post.exception.PostNotFoundException;
 import com.lulski.aries.user.User;
-import com.lulski.aries.util.ResponseStatus;
+import com.lulski.aries.shared.util.ResponseStatus;
 
 import reactor.core.publisher.Mono;
 

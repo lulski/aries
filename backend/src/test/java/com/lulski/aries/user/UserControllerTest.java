@@ -1,6 +1,6 @@
 package com.lulski.aries.user;
 
-import static com.lulski.aries.util.Constant.PATH_USER;
+import static com.lulski.aries.user.UserController.PATH_USER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers.mockUser;
 

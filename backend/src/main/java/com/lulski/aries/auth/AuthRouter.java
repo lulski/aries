@@ -2,7 +2,6 @@ package com.lulski.aries.auth;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.BodyInserters;
@@ -30,8 +29,11 @@ public class AuthRouter {
 @Component
 class AuthHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(AuthHandler.class);
-    @Autowired
-    UserService userService;
+    private final UserService userService;
+
+    AuthHandler(UserService userService) {
+        this.userService = userService;
+    }
 
     public Mono<ServerResponse> login(ServerRequest serverRequest) {
         LOGGER.info("login request received" + serverRequest.headers().toString());

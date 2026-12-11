@@ -30,7 +30,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import com.lulski.aries.config.TestMockRepositoryConfig;
 import com.lulski.aries.config.TestWebSecurityConfig;
 // import com.lulski.aries.config.TestWebSecurityConfig;
-import com.lulski.aries.post.exception.BadRequestException;
+import com.lulski.aries.shared.exception.BadRequestException;
 import com.lulski.aries.user.User;
 import com.lulski.aries.user.UserRepository;
 

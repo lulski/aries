@@ -93,4 +93,12 @@ public class UserService {
                     }
                 });
     }
+
+    /**
+     * @param username exact username to look up
+     * @return true if a User with this username already exists
+     */
+    public Mono<Boolean> existsByUsername(String username) {
+        return this.userRepository.findTopByUsername(username).hasElement();
+    }
 }

@@ -84,16 +84,26 @@ npm run dev
 
 ### Run the Seeder (Optional: Populate Database)
 
+The seeder is a module of the backend. It inserts the users from
+`backend/src/main/resources/seed/users.csv` and skips usernames that already exist.
+
 ```sh
-cd ./aries/seeder
-./gradlew bootRun
+cd ./aries/backend
+./gradlew seedLocal          # local MongoDB (same URI as bootRunLocal), seeds, then exits
 ```
+
+Against another environment, activate the `seed` profile next to that environment's profile, e.g.
+`SPRING_PROFILES_ACTIVE=prod,seed java -jar aries-backend.jar`. Set `USERS_CSV_PATH`
+(`classpath:` or `file:` location) to use a different CSV.
 
 ## Project Structure
 
-- `backend/` — Spring Boot WebFlux backend API
+- `backend/` — Spring Boot WebFlux backend API, organised as a Spring Modulith:
+  - `auth`, `post`, `user`, `security`, `aws`, `image`, `seeder`: one module per feature
+  - `shared`: DTOs, exceptions, filters and config reused by every module (depends on no other module)
+  - `ModularityTests` fails the build on module cycles or access to another module's internals, and writes
+    module diagrams to `backend/build/spring-modulith-docs`
 - `frontend/` — Next.js frontend app
-- `seeder/` — Spring Batch database seeder
 
 ---
 

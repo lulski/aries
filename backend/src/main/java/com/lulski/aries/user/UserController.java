@@ -1,6 +1,5 @@
 package com.lulski.aries.user;
 
-import static com.lulski.aries.util.Constant.PATH_USER;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -13,7 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.lulski.aries.util.ResponseStatus;
+import com.lulski.aries.shared.util.ResponseStatus;
 
 import java.util.List;
 import reactor.core.publisher.Mono;
@@ -23,6 +22,8 @@ import reactor.core.publisher.Mono;
  */
 @RestController
 public class UserController {
+
+    public static final String PATH_USER = "/users";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UserController.class);
     private final UserRepository userRepository;
