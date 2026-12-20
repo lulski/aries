@@ -96,10 +96,25 @@ Against another environment, activate the `seed` profile next to that environmen
 `SPRING_PROFILES_ACTIVE=prod,seed java -jar aries-backend.jar`. Set `USERS_CSV_PATH`
 (`classpath:` or `file:` location) to use a different CSV.
 
+### Agentic module (Spring AI)
+
+The `agentic` module (formerly the standalone `laura` project) answers questions through OpenAI
+via Spring AI, checks each answer with a `RelevancyEvaluator`, and retries irrelevant answers
+(`@Retryable`, up to 2 retries).
+
+```sh
+export SPRING_AI_OPENAI_API_KEY=sk-...   # without it the app starts, but /agentic/ask calls fail
+curl -u <user>:<password> -H 'Content-Type: application/json' \
+  -d '{"question":"How do I win at Catan?"}' http://localhost:8181/api/v1/agentic/ask
+```
+
+`SpringAiBoardGameServiceWireMockTests` runs against a WireMock stand-in for OpenAI.
+`SpringAiBoardGameServiceTests` calls the real API and only runs when `SPRING_AI_OPENAI_API_KEY` is set.
+
 ## Project Structure
 
 - `backend/` — Spring Boot WebFlux backend API, organised as a Spring Modulith:
-  - `auth`, `post`, `user`, `security`, `aws`, `image`, `seeder`: one module per feature
+  - `auth`, `post`, `user`, `security`, `aws`, `image`, `seeder`, `agentic`: one module per feature
   - `shared`: DTOs, exceptions, filters and config reused by every module (depends on no other module)
   - `ModularityTests` fails the build on module cycles or access to another module's internals, and writes
     module diagrams to `backend/build/spring-modulith-docs`
