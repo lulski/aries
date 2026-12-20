@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.core.io.Resource;
 
-import com.lulski.aries.user.UserRequestDto;
+import com.lulski.aries.blog.user.UserRequestDto;
 
 /**
  * Reads seed users from CSV into the user module's {@link UserRequestDto}.

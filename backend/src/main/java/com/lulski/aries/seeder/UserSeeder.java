@@ -4,7 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
 
-import com.lulski.aries.user.UserService;
+import com.lulski.aries.blog.user.UserService;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.ClassPathResource;
 
-import com.lulski.aries.user.UserRequestDto;
+import com.lulski.aries.blog.user.UserRequestDto;
 
 class UserCsvParserTest {
 

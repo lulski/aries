@@ -114,8 +114,10 @@ curl -u <user>:<password> -H 'Content-Type: application/json' \
 ## Project Structure
 
 - `backend/` — Spring Boot WebFlux backend API, organised as a Spring Modulith:
-  - `auth`, `post`, `user`, `security`, `aws`, `image`, `seeder`, `agentic`: one module per feature
-  - `shared`: DTOs, exceptions, filters and config reused by every module (depends on no other module)
+  - `blog`: the main backend (`auth`, `post`, `user`, `security`, `aws`, `image`, `messaging`, `shared`).
+    Its sub-packages are internal; only `blog.user` is exposed, as the `user` named interface
+  - `seeder`: seeds users from CSV; may depend only on `blog :: user`
+  - `agentic`: Spring AI / OpenAI features (formerly the `laura` project); depends on no other module
   - `ModularityTests` fails the build on module cycles or access to another module's internals, and writes
     module diagrams to `backend/build/spring-modulith-docs`
 - `frontend/` — Next.js frontend app

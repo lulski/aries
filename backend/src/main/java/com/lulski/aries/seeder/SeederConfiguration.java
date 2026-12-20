@@ -10,7 +10,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.lulski.aries.user.UserService;
+import com.lulski.aries.blog.user.UserService;
 
 /**
  * Wires the seeder only when {@code aries.seeder.enabled=true}.

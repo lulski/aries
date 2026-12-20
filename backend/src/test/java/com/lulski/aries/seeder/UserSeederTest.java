@@ -13,9 +13,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.core.io.ByteArrayResource;
 
-import com.lulski.aries.user.User;
-import com.lulski.aries.user.UserRequestDto;
-import com.lulski.aries.user.UserService;
+import com.lulski.aries.blog.user.User;
+import com.lulski.aries.blog.user.UserRequestDto;
+import com.lulski.aries.blog.user.UserService;
 
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
