@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
 
   if (!validatedField.success) {
-    const issues = validatedField.error.errors;
+    const issues = validatedField.error.issues;
     const messages = issues.map((issue) => issue.message );
 
     return NextResponse.json(
