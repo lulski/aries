@@ -1,5 +1,5 @@
 plugins {
-    id 'org.springframework.boot' version '4.1.0' // Latest stable 4.x
+    id 'org.springframework.boot' version '4.2.1'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'java'
     id 'maven-publish'
@@ -30,8 +30,20 @@ repositories {
     mavenCentral()
 }
 
+dependencyManagement {
+    imports {
+        // Spring Modulith 2.2.x is the line built against Spring Boot 4.2
+        mavenBom 'org.springframework.modulith:spring-modulith-bom:2.2.0'
+        // Spring AI 2.1.x is built against Spring Boot 4.2 (agentic module)
+        mavenBom 'org.springframework.ai:spring-ai-bom:2.1.1'
+    }
+}
 
 dependencies {
+    // Spring Modulith: module model, verification and documentation
+    implementation 'org.springframework.modulith:spring-modulith-starter-core'
+    testImplementation 'org.springframework.modulith:spring-modulith-starter-test'
+
     implementation 'org.springframework.boot:spring-boot-starter-data-mongodb-reactive'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-mongodb-reactive-test'
     
@@ -48,6 +60,10 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
+
+    // Spring AI (agentic module, formerly the standalone laura project)
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+    testImplementation 'org.wiremock.integrations:wiremock-spring-boot-standalone:4.4.2'
 
     // 4. Third Party Libraries
     implementation 'org.jsoup:jsoup:1.23.2' // Upgraded for Jakarta 11 compatibility
@@ -77,6 +93,20 @@ task bootRunLocal(type: org.springframework.boot.gradle.tasks.run.BootRun) {
 
     doFirst {
         environment 'SPRING_PROFILES_ACTIVE', 'local'
-        environment 'SPRING_MONGODB_URI', 'mongodb://admin:admin@localhost:27017'   
+        environment 'SPRING_MONGODB_URI', 'mongodb://admin:admin@localhost:27017'
+     }
+}
+
+// Replaces the old standalone seeder/ project: runs only the seeder module
+// against the local MongoDB, then exits.
+task seedLocal(type: org.springframework.boot.gradle.tasks.run.BootRun) {
+    group = "application"
+    description = "Seeds users from seed/users.csv into the local MongoDB, then exits."
+    mainClass = bootRun.mainClass
+    classpath = bootRun.classpath
+
+    doFirst {
+        environment 'SPRING_PROFILES_ACTIVE', 'local,seed'
+        environment 'SPRING_MONGODB_URI', 'mongodb://admin:admin@localhost:27017'
      }
 }

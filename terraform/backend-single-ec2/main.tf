@@ -13,9 +13,14 @@ terraform {
   }
 }
 
+locals {
+  jar_path = "${path.module}/../../backend/build/libs/aries-backend.jar"
+  jar_hash = filemd5(local.jar_path)
+}
+
 resource "aws_key_pair" "aries" {
   key_name   = "aries-key"
-  public_key = file("~/.ssh/aries-key.pub")
+  public_key = coalesce(var.public_key, try(file(pathexpand("~/.ssh/aries-key.pub")), null))
 }
 
 resource "aws_security_group" "instance" {
@@ -56,6 +61,7 @@ resource "aws_instance" "backend" {
 
   user_data = <<-EOF
                 #!/bin/bash
+                # jar md5: ${local.jar_hash} (a new jar changes user_data, which replaces the instance)
 
                 #install JRE
                 sudo apt-get update
@@ -87,6 +93,26 @@ resource "aws_instance" "backend" {
   }
 }
 
+# Static public IP: survives instance replacement on every deploy, so the
+# MongoDB Atlas IP allowlist only needs this one address.
+resource "aws_eip" "backend" {
+  domain = "vpc"
+
+  tags = {
+    Name = "aries-backend"
+  }
+}
+
+resource "aws_eip_association" "backend" {
+  instance_id   = aws_instance.backend.id
+  allocation_id = aws_eip.backend.id
+}
+
+output "backend_public_ip" {
+  description = "Static IP of the backend; add it to the MongoDB Atlas allowlist"
+  value       = aws_eip.backend.public_ip
+}
+
 ############ JAR start
 
 #https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket 
@@ -97,7 +123,10 @@ resource "aws_s3_bucket" "aries" {
 resource "aws_s3_object" "aries_backend_jar" {
   bucket = aws_s3_bucket.aries.id
   key    = "aries_jar"
-  source = "../../backend/build/libs/aries-backend.jar"
+  source = local.jar_path
+
+  # Without this, Terraform never notices a rebuilt jar at the same path.
+  source_hash = local.jar_hash
 }
 
 # versioning the s3 bucket

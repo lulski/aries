@@ -84,16 +84,43 @@ npm run dev
 
 ### Run the Seeder (Optional: Populate Database)
 
+The seeder is a module of the backend. It inserts the users from
+`backend/src/main/resources/seed/users.csv` and skips usernames that already exist.
+
 ```sh
-cd ./aries/seeder
-./gradlew bootRun
+cd ./aries/backend
+./gradlew seedLocal          # local MongoDB (same URI as bootRunLocal), seeds, then exits
 ```
+
+Against another environment, activate the `seed` profile next to that environment's profile, e.g.
+`SPRING_PROFILES_ACTIVE=prod,seed java -jar aries-backend.jar`. Set `USERS_CSV_PATH`
+(`classpath:` or `file:` location) to use a different CSV.
+
+### Agentic module (Spring AI)
+
+The `agentic` module (formerly the standalone `laura` project) answers questions through OpenAI
+via Spring AI, checks each answer with a `RelevancyEvaluator`, and retries irrelevant answers
+(`@Retryable`, up to 2 retries).
+
+```sh
+export SPRING_AI_OPENAI_API_KEY=sk-...   # without it the app starts, but /agentic/ask calls fail
+curl -u <user>:<password> -H 'Content-Type: application/json' \
+  -d '{"question":"How do I win at Catan?"}' http://localhost:8181/api/v1/agentic/ask
+```
+
+`SpringAiBoardGameServiceWireMockTests` runs against a WireMock stand-in for OpenAI.
+`SpringAiBoardGameServiceTests` calls the real API and only runs when `SPRING_AI_OPENAI_API_KEY` is set.
 
 ## Project Structure
 
-- `backend/` — Spring Boot WebFlux backend API
+- `backend/` — Spring Boot WebFlux backend API, organised as a Spring Modulith:
+  - `blog`: the main backend (`auth`, `post`, `user`, `security`, `aws`, `image`, `messaging`, `shared`).
+    Its sub-packages are internal; only `blog.user` is exposed, as the `user` named interface
+  - `seeder`: seeds users from CSV; may depend only on `blog :: user`
+  - `agentic`: Spring AI / OpenAI features (formerly the `laura` project); depends on no other module
+  - `ModularityTests` fails the build on module cycles or access to another module's internals, and writes
+    module diagrams to `backend/build/spring-modulith-docs`
 - `frontend/` — Next.js frontend app
-- `seeder/` — Spring Batch database seeder
 
 ---
 
