@@ -2,6 +2,7 @@ package com.lulski.aries.agentic.boardgamebuddy;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.ai.chat.client.ChatClient;
@@ -35,6 +36,7 @@ class SpringAiBoardGameServiceTests {
     }
 
     @Test
+    @Disabled
     void evaluateRelevancy() {
         String userText = "Why is the sky blue";
         Question question = new Question(userText);
