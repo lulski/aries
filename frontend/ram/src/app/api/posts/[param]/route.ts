@@ -50,7 +50,7 @@ export async function PATCH(request: NextRequest) {
   const validatedField = NewPostSchema.safeParse(body);
 
   if (!validatedField.success) {
-    const issues = validatedField.error.errors;
+    const issues = validatedField.error.issues;
     const messages = issues.map((issue) => issue.message);
 
     return NextResponse.json(
