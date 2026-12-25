@@ -21,7 +21,11 @@ const config: Config = {
     // "^@/actions/(.*)$": "<rootDir>/src/app/actions/$1",
     // "^@/ui/(.*)$": "<rootDir>/src/app/ui/$1",
   },
+
+    transformIgnorePatterns: [
+    'node_modules/(?!(htmlparser2|domhandler|domutils|domelementtype|entities)/)',
+  ],
 };
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
-export default createJestConfig(config as any);
+export default createJestConfig(config);
