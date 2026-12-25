@@ -50,7 +50,7 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
 
     // 4. Third Party Libraries
-    implementation 'org.jsoup:jsoup:1.22.1' // Upgraded for Jakarta 11 compatibility
+    implementation 'org.jsoup:jsoup:1.23.2' // Upgraded for Jakarta 11 compatibility
 
     // 5. AWS SDK (Check for v2.x latest for Java 25 support)
     implementation platform('software.amazon.awssdk:bom:2.30.0')
