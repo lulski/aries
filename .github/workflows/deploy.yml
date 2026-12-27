@@ -68,6 +68,40 @@ jobs:
             --bucket aries-springboot-jar \
             --key aries_jar
 
+      - name: SSH to EC2 and list files
+        env:
+          AWS_EC2_SSH_PRIVATE_KEY: ${{ secrets.AWS_EC2_SSH_PRIVATE_KEY }}
+        run: |
+          EC2_HOST=$(aws ec2 describe-instances \
+            --filters \
+              "Name=tag:Name,Values=aries-backend" \
+              "Name=instance-state-name,Values=running" \
+            --query "Reservations[0].Instances[0].PublicIpAddress" \
+            --output text)
+
+          if [ -z "$EC2_HOST" ] || [ "$EC2_HOST" = "None" ]; then
+            echo "No running EC2 instance named aries-backend was found" >&2
+            exit 1
+          fi
+
+          test -n "$AWS_EC2_SSH_PRIVATE_KEY" || {
+            echo "AWS_EC2_SSH_PRIVATE_KEY secret is not configured" >&2
+            exit 1
+          }
+
+          KEY_FILE="$RUNNER_TEMP/aries-key"
+          printf '%s\n' "$AWS_EC2_SSH_PRIVATE_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+
+          mkdir -p "$HOME/.ssh"
+          ssh-keyscan -H "$EC2_HOST" >> "$HOME/.ssh/known_hosts"
+
+          ssh \
+            -i "$KEY_FILE" \
+            -o StrictHostKeyChecking=yes \
+            "ubuntu@$EC2_HOST" \
+            "ls -l"
+
       # - name: Set up Terraform
       #   uses: hashicorp/setup-terraform@v3
 
