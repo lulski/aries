@@ -2,6 +2,16 @@ name: Deploy
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag of the pre-created GitHub release"
+        required: true
+        type: string
+      asset_name:
+        description: "JAR asset name in the GitHub release"
+        required: true
+        type: string
+        default: "aries-backend.jar"
 
 permissions:
   contents: read
@@ -17,29 +27,29 @@ jobs:
     environment: prod
     env:
       AWS_REGION: ap-southeast-2
-      TF_VAR_SPRING_MONGODB_URI: ${{ secrets.SPRING_MONGODB_URI }}
-      TF_VAR_public_key: ${{ secrets.AWS_EC2_SSH_PUBLIC_KEY }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      ASSET_NAME: ${{ inputs.asset_name }}
+      GH_TOKEN: ${{ github.token }}
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Download release JAR
+        run: |
+          case "$ASSET_NAME" in
+            *"/"*|"."|".."|*"["*|*"]"*|"*"|"?"*)
+              echo "asset_name must be a plain release asset filename" >&2
+              exit 1
+              ;;
+          esac
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-          cache: gradle
+          mkdir -p release-assets
+          gh release download "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "$ASSET_NAME" \
+            --dir release-assets \
+            --clobber
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-
-      - name: Build backend JAR
-        working-directory: backend
-        run: ./gradlew clean bootJar
-
-      - name: Verify backend JAR
-        run: test -f backend/build/libs/aries-backend.jar
+          test -f "release-assets/$ASSET_NAME"
+          test -s "release-assets/$ASSET_NAME"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -50,7 +60,7 @@ jobs:
       - name: Upload backend JAR to S3
         run: |
           aws s3 cp \
-            backend/build/libs/aries-backend.jar \
+            "release-assets/$ASSET_NAME" \
             s3://aries-springboot-jar/aries_jar \
             --sse AES256
 
