@@ -32,6 +32,12 @@ jobs:
       GH_TOKEN: ${{ github.token }}
 
     steps:
+      - name: Add release to GitHub summary
+        run: |
+          echo "## Deployment" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Release tag: \`$RELEASE_TAG\`" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Download release JAR
         run: |
           case "$ASSET_NAME" in
