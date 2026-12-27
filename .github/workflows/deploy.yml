@@ -74,7 +74,7 @@ jobs:
             --bucket aries-springboot-jar \
             --key aries_jar
 
-      - name: SSH to EC2 and list files
+      - name: Restart backend on EC2
         env:
           AWS_EC2_SSH_PRIVATE_KEY: ${{ secrets.AWS_EC2_SSH_PRIVATE_KEY }}
         run: |
@@ -106,7 +106,51 @@ jobs:
             -i "$KEY_FILE" \
             -o StrictHostKeyChecking=yes \
             "ubuntu@$EC2_HOST" \
-            "ls -l"
+            'set -euo pipefail
+
+            PID_FILE="/home/ubuntu/aries-backend.pid"
+
+            OLD_PIDS=$(pgrep -f "^java -jar /home/ubuntu/aries-backend.jar" || true)
+            if [ -n "$OLD_PIDS" ]; then
+              kill $OLD_PIDS
+            elif [ -f "$PID_FILE" ]; then
+              OLD_PID=$(cat "$PID_FILE")
+              if kill -0 "$OLD_PID" 2>/dev/null; then
+                kill "$OLD_PID"
+              fi
+            fi
+
+            for _ in $(seq 1 30); do
+              if ! pgrep -f "^java -jar /home/ubuntu/aries-backend.jar" >/dev/null; then
+                break
+              fi
+              sleep 1
+            done
+
+            OLD_PIDS=$(pgrep -f "^java -jar /home/ubuntu/aries-backend.jar" || true)
+            if [ -n "$OLD_PIDS" ]; then
+              kill -9 $OLD_PIDS
+            fi
+
+            BACKUP="/home/ubuntu/aries-backend.jar.$(date +%Y%m%d-%H%M%S).bak"
+            cp -p /home/ubuntu/aries-backend.jar "$BACKUP"
+
+            aws s3 cp \
+              s3://aries-springboot-jar/aries_jar \
+              /home/ubuntu/aries-backend.jar.new \
+              --region ap-southeast-2
+
+            test -s /home/ubuntu/aries-backend.jar.new
+            mv /home/ubuntu/aries-backend.jar.new /home/ubuntu/aries-backend.jar
+
+            nohup java -jar /home/ubuntu/aries-backend.jar \
+              --server.port=8181 \
+              --spring.profiles.active=prod \
+              >/home/ubuntu/app.log 2>&1 </dev/null &
+
+            echo $! > "$PID_FILE"
+            echo "Restarted Aries backend from $BACKUP (PID $(cat "$PID_FILE"))"
+            ls -l /home/ubuntu'
 
       # - name: Set up Terraform
       #   uses: hashicorp/setup-terraform@v3
