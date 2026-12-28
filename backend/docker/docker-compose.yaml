@@ -1,0 +1,62 @@
+services:
+  mongodb:
+    image: library/mongo:8.0.4
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+    volumes:
+      - aries_mongodb_data:/data/db
+      - aries_mongodb_config:/data/configdb
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+      - loki
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ../prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # loki:
+  #   image: grafana/loki:latest
+  #   container_name: loki
+  #   ports:
+  #     - "3100:3100"
+  #   command: -config.file=/etc/loki/loki-config.yml
+  #   volumes:
+  #     - loki_data:/loki
+  #     - ./loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+
+  # promtail:
+  #   image: grafana/promtail:latest
+  #   container_name: promtail
+  #   command: -config.file=/etc/promtail/promtail-config.yml
+  #   volumes:
+  #     - ../logs:/var/log/aries:ro
+  #     - ./promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
+  #   depends_on:
+  #     - loki
+
+volumes:
+  aries_mongodb_data:
+  aries_mongodb_config:
+  grafana_data:
+  # loki_data:
