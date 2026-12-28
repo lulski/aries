@@ -31,9 +31,10 @@ services:
     ports:
       - "9090:9090"
     volumes:
-      - ../prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:Z
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "host.containers.internal:host-gateway" # for podman
 
   loki:
     image: grafana/loki:latest
@@ -43,7 +44,7 @@ services:
     command: -config.file=/etc/loki/loki-config.yml
     volumes:
       - loki_data:/loki
-      - ./loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - ./loki/loki-config.yml:/etc/loki/loki-config.yml:Z
 
   alloy:
     image: grafana/alloy:latest
@@ -53,7 +54,7 @@ services:
       - "12345:12345"
     volumes:
       - ../logs:/var/log/aries:ro
-      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:Z
       - alloy_data:/var/lib/alloy
     depends_on:
       - loki
