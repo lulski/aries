@@ -35,28 +35,32 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
-  # loki:
-  #   image: grafana/loki:latest
-  #   container_name: loki
-  #   ports:
-  #     - "3100:3100"
-  #   command: -config.file=/etc/loki/loki-config.yml
-  #   volumes:
-  #     - loki_data:/loki
-  #     - ./loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+  loki:
+    image: grafana/loki:latest
+    container_name: loki
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - loki_data:/loki
+      - ./loki/loki-config.yml:/etc/loki/loki-config.yml:ro
 
-  # promtail:
-  #   image: grafana/promtail:latest
-  #   container_name: promtail
-  #   command: -config.file=/etc/promtail/promtail-config.yml
-  #   volumes:
-  #     - ../logs:/var/log/aries:ro
-  #     - ./promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
-  #   depends_on:
-  #     - loki
+  alloy:
+    image: grafana/alloy:latest
+    container_name: alloy
+    command: run /etc/alloy/config.alloy --server.http.listen-addr=0.0.0.0:12345
+    ports:
+      - "12345:12345"
+    volumes:
+      - ../logs:/var/log/aries:ro
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - alloy_data:/var/lib/alloy
+    depends_on:
+      - loki
 
 volumes:
   aries_mongodb_data:
   aries_mongodb_config:
   grafana_data:
-  # loki_data:
+  loki_data:
+  alloy_data:

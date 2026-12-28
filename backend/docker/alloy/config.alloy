@@ -1,0 +1,27 @@
+local.file_match "aries_logs" {
+  path_targets = [{
+    __address__ = "localhost",
+    __path__    = "/var/log/aries/*.log",
+  }]
+}
+
+loki.source.file "aries" {
+  targets    = local.file_match.aries_logs.targets
+  forward_to = [loki.process.aries.receiver]
+}
+
+loki.process "aries" {
+  forward_to = [loki.write.default.receiver]
+
+  stage.static_labels {
+    values = {
+      job = "aries-springboot",
+    }
+  }
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
