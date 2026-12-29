@@ -40,6 +40,12 @@ podman run -d \
   library/mongo:8.0.4
 ```
 
+### Run self-hosted Traceway
+
+Traceway Compose setup, persistent volumes, the default `http://localhost:8080`
+URL, and Aries project credential wiring are documented in
+[`backend/readme.md`](./backend/readme.md#run-self-hosted-traceway).
+
 ### Run Ollama for local LLM
 ```
 #this model seems okay for 16GB GPU

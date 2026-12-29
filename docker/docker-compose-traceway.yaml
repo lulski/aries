@@ -1,0 +1,35 @@
+services:
+  mongodb:
+    image: library/mongo:8.0.4
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+    volumes:
+      - aries_mongodb_data:/data/db
+      - aries_mongodb_config:/data/configdb
+
+  traceway:
+    image: ghcr.io/tracewayapp/traceway:${TRACEWAY_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - "${TRACEWAY_HOST_PORT:-8080}:80"
+    environment:
+      JWT_SECRET: ${TRACEWAY_JWT_SECRET:?Set TRACEWAY_JWT_SECRET in docker/.env}
+      APP_BASE_URL: ${TRACEWAY_URL:-http://localhost:8080}
+    volumes:
+      - traceway_storage:/app/storage
+      - traceway_clickhouse:/var/lib/clickhouse
+      - traceway_postgres:/var/lib/postgresql/data
+
+volumes:
+  aries_mongodb_data:
+  aries_mongodb_config:
+  traceway_storage:
+    name: traceway-storage
+  traceway_clickhouse:
+    name: traceway-ch
+  traceway_postgres:
+    name: traceway-pg
