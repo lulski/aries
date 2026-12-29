@@ -12,6 +12,7 @@ import React from "react";
 
 import AriesLayout from "@/app/components/AriesLayout";
 import { ThemeProvider } from "./context/ThemeContext";
+import { TracewayProvider } from "@tracewayapp/react";
 
 export default function RootLayout({
   children,
@@ -28,11 +29,16 @@ export default function RootLayout({
         content="minimum-scale=1, initial-scale=1, width=device-width, user-scalable=no"
       />
       <body>
-        <MantineProvider defaultColorScheme="auto">
-          <ThemeProvider>
-            <AriesLayout>{children}</AriesLayout>
-          </ThemeProvider>
-        </MantineProvider>
+        <TracewayProvider
+          token={process.env.NEXT_PUBLIC_TRACEWAY_TOKEN ?? ""}
+          baseUrl={process.env.NEXT_PUBLIC_TRACEWAY_URL}
+        >
+          <MantineProvider defaultColorScheme="auto">
+            <ThemeProvider>
+              <AriesLayout>{children}</AriesLayout>
+            </ThemeProvider>
+          </MantineProvider>
+        </TracewayProvider>
       </body>
     </html>
   );
