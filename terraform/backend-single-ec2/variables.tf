@@ -22,3 +22,15 @@ variable "region" {
   type        = string
   default     = "ap-southeast-2"
 }
+
+variable "TRACEWAY_BACKEND_TOKEN" {
+  description = "Aries Backend Traceway project ingest token"
+  type        = string
+  sensitive   = true
+}
+
+variable "TRACEWAY_URL" {
+  description = "Traceway instance URL"
+  type        = string
+  default     = "http://localhost:80"
+}

@@ -75,6 +75,8 @@ resource "aws_instance" "backend" {
 
                 #inject database connection string
                 echo 'SPRING_MONGODB_URI="${var.SPRING_MONGODB_URI}"' | sudo tee -a /etc/environment
+                echo 'TRACEWAY_BACKEND_TOKEN="${var.TRACEWAY_BACKEND_TOKEN}"' | sudo tee -a /etc/environment
+                echo 'TRACEWAY_URL="${var.TRACEWAY_URL}"' | sudo tee -a /etc/environment
 
                 echo -e "Aries Backend:\n" > index.html
                 echo -e "Java version: $(java -version 2>&1 | head -n 1)" >> index.html
@@ -82,8 +84,22 @@ resource "aws_instance" "backend" {
                 #Download Aries-jar
                 aws s3 cp s3://aries-springboot-jar/aries_jar /home/ubuntu/aries-backend.jar
 
-                #run 
-                nohup java -jar /home/ubuntu/aries-backend.jar --server.port=${var.server_port_backend} --spring.profiles.active=prod > /home/ubuntu/app.log 2>&1 &
+                # Install and run the OpenTelemetry Java agent
+                mkdir -p /opt/traceway
+                curl -fsSL -o /opt/traceway/opentelemetry-javaagent.jar https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar
+                export OTEL_SERVICE_NAME=aries-api
+                export OTEL_RESOURCE_ATTRIBUTES="service.version=1.0.0"
+                export OTEL_EXPORTER_OTLP_ENDPOINT="${var.TRACEWAY_URL}/api/otel"
+                export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+                export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer ${var.TRACEWAY_BACKEND_TOKEN}"
+                export OTEL_TRACES_EXPORTER=otlp
+                export OTEL_METRICS_EXPORTER=none
+                export OTEL_LOGS_EXPORTER=otlp
+
+                nohup java -javaagent:/opt/traceway/opentelemetry-javaagent.jar \
+                  -jar /home/ubuntu/aries-backend.jar \
+                  --server.port=${var.server_port_backend} \
+                  --spring.profiles.active=prod > /home/ubuntu/app.log 2>&1 &
     EOF
 
   user_data_replace_on_change = true
