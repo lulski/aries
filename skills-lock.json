@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "skills": {
+    "traceway": {
+      "source": "tracewayapp/skills",
+      "sourceType": "github",
+      "skillPath": "skills/traceway/SKILL.md",
+      "computedHash": "b56159eff83677faa63ced271aa36eafef3df4cb719f5054315904e9facd5a3f"
+    },
+    "traceway-learn": {
+      "source": "tracewayapp/skills",
+      "sourceType": "github",
+      "skillPath": "skills/traceway-learn/SKILL.md",
+      "computedHash": "749dce757b9e24597740a25fa5c5bf2208670441d8c2bfd5d8ae1d1cf35605ee"
+    },
+    "traceway-setup": {
+      "source": "tracewayapp/skills",
+      "sourceType": "github",
+      "skillPath": "skills/traceway-setup/SKILL.md",
+      "computedHash": "bb4ac7ab62d571631220e6f1af653f68e07aa4eaec06c7c83f83f5868feff24b"
+    },
+    "traceway-write": {
+      "source": "tracewayapp/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/tw-write/skills/traceway-write/SKILL.md",
+      "computedHash": "937d6a6beaceb38f80a0e2d8093531f3a819ed944bcfdffb7de22dfd21c81dda"
+    }
+  }
+}
