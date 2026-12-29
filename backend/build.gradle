@@ -73,8 +73,10 @@ dependencies {
     implementation 'software.amazon.awssdk:s3'
     implementation 'software.amazon.awssdk:netty-nio-client'
 
+    implementation 'io.opentelemetry:opentelemetry-api:1.55.0'
+
     // 6. Observability (Note: Spring Boot 4 migrates to Micrometer 2.x)
-    implementation 'io.micrometer:micrometer-registry-prometheus'
+    // implementation 'io.micrometer:micrometer-registry-prometheus'
 
     testImplementation 'io.projectreactor:reactor-test'
     testImplementation 'org.testcontainers:testcontainers-mongodb:2.0.3'
