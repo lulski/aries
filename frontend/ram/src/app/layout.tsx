@@ -11,6 +11,7 @@ import {
 import React from "react";
 
 import AriesLayout from "@/app/components/AriesLayout";
+import TracewayRouteTracker from "@/app/components/TracewayRouteTracker";
 import { ThemeProvider } from "./context/ThemeContext";
 import { TracewayProvider } from "@tracewayapp/react";
 
@@ -33,6 +34,7 @@ export default function RootLayout({
           token={process.env.NEXT_PUBLIC_TRACEWAY_TOKEN ?? ""}
           baseUrl={process.env.NEXT_PUBLIC_TRACEWAY_URL}
         >
+          <TracewayRouteTracker />
           <MantineProvider defaultColorScheme="auto">
             <ThemeProvider>
               <AriesLayout>{children}</AriesLayout>
