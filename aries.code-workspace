@@ -1,17 +1,20 @@
 {
   "folders": [
     {
-      "path": "frontend/ram",
+      "path": "frontend/ram"
     },
     {
-      "path": "backend",
+      "path": "backend"
     },
     {
-      "path": "terraform",
+      "path": "terraform"
     },
     {
-      "path": ".github",
+      "path": ".github"
     },
+    {
+      "path": ".vscode"
+    }
   ],
   "settings": {
     "typescript.tsdk": "node_modules/typescript/lib",
