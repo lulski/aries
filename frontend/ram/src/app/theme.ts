@@ -54,6 +54,7 @@ export const createAriesTheme = (
   primaryColor: (typeof AriesThemeSet.colors)[number]
 ) =>
   createTheme({
+    defaultRadius: "sm",
     colors: {
       paleBlue,
       paleRed,

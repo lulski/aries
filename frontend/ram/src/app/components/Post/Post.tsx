@@ -7,6 +7,7 @@ import {
   Text,
   Title,
   Typography,
+  v8CssVariablesResolver,
 } from "@mantine/core";
 import { useMemo } from "react";
 import { PostData } from "../../lib/definitions";
@@ -19,6 +20,7 @@ type PostProps = {
 };
 
 const theme = createTheme({
+  defaultRadius: "sm",
   headings: {
     textWrap: "wrap",
   },
@@ -40,7 +42,10 @@ export default function Post({ post }: PostProps) {
   );
 
   return (
-    <MantineProvider theme={theme}>
+    <MantineProvider
+      theme={theme}
+      cssVariablesResolver={v8CssVariablesResolver}
+    >
       <Card padding="lg" styles={{ root: { marginBottom: 10 } }} id={post.id}>
         <Group justify="center" mb="md" align="right">
           <Title order={1}>{post.title}</Title>

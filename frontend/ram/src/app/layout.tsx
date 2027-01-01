@@ -7,6 +7,7 @@ import {
   ColorSchemeScript,
   mantineHtmlProps,
   MantineProvider,
+  v8CssVariablesResolver,
 } from "@mantine/core";
 import React from "react";
 
@@ -35,7 +36,10 @@ export default function RootLayout({
           baseUrl={process.env.NEXT_PUBLIC_TRACEWAY_URL}
         >
           <TracewayRouteTracker />
-          <MantineProvider defaultColorScheme="auto">
+          <MantineProvider
+            defaultColorScheme="auto"
+            cssVariablesResolver={v8CssVariablesResolver}
+          >
             <ThemeProvider>
               <AriesLayout>{children}</AriesLayout>
             </ThemeProvider>

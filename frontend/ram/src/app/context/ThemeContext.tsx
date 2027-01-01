@@ -7,7 +7,11 @@ import React, {
   useEffect,
   useCallback,
 } from "react";
-import { LoadingOverlay, MantineProvider } from "@mantine/core";
+import {
+  LoadingOverlay,
+  MantineProvider,
+  v8CssVariablesResolver,
+} from "@mantine/core";
 import { AriesThemeSet, createAriesTheme } from "../theme";
 
 type ThemeContextType = {
@@ -68,7 +72,10 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({
 
   return (
     <ThemeContext.Provider value={contextValue}>
-      <MantineProvider theme={createAriesTheme(primaryColor)}>
+      <MantineProvider
+        theme={createAriesTheme(primaryColor)}
+        cssVariablesResolver={v8CssVariablesResolver}
+      >
         {children}
       </MantineProvider>
     </ThemeContext.Provider>

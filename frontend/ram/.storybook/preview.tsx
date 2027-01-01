@@ -1,6 +1,10 @@
 import "@mantine/core/styles.css";
 
-import { ColorSchemeScript, MantineProvider } from "@mantine/core";
+import {
+  ColorSchemeScript,
+  MantineProvider,
+  v8CssVariablesResolver,
+} from "@mantine/core";
 import { AriesThemeSet, createAriesTheme } from "../src/app/theme";
 
 export const parameters = {
@@ -34,6 +38,7 @@ export const decorators = [
       <MantineProvider
         theme={createAriesTheme(AriesThemeSet.colors[0])}
         forceColorScheme={scheme}
+        cssVariablesResolver={v8CssVariablesResolver}
       >
         <ColorSchemeScript />
         {renderStory()}
