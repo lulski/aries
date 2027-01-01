@@ -1,12 +1,12 @@
 import { Card, CardSection, Group, Text, Title } from "@mantine/core";
+import DOMPurify from "isomorphic-dompurify";
 import Link from "next/link";
-import sanitizeHtml from "sanitize-html";
 import { PostData } from "../../lib/definitions";
 
 export default function PostInline(post: PostData) {
-  const sanitizedContent = sanitizeHtml(post.content, {
-    allowedTags: [],
-    allowedAttributes: {},
+  const sanitizedContent = DOMPurify.sanitize(post.content, {
+    ALLOWED_TAGS: [],
+    ALLOWED_ATTR: [],
   });
 
   return (
