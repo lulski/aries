@@ -8,8 +8,8 @@ services:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: admin
     volumes:
-      - aries_mongodb_data:/data/db
-      - aries_mongodb_config:/data/configdb
+      - aries_mongodb_data:/data/db:Z
+      - aries_mongodb_config:/data/configdb:Z
 
   traceway:
     image: ghcr.io/tracewayapp/traceway:${TRACEWAY_VERSION:-latest}
@@ -19,6 +19,8 @@ services:
     environment:
       JWT_SECRET: ${TRACEWAY_JWT_SECRET:?Set TRACEWAY_JWT_SECRET in docker/.env}
       APP_BASE_URL: ${TRACEWAY_URL:-http://localhost:8080}
+    # env_file:
+    #   - .env.traceway
     volumes:
       - traceway_storage:/app/storage
       - traceway_clickhouse:/var/lib/clickhouse
