@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Group, SimpleGrid } from "@mantine/core";
+import { Button, Container, Group, SimpleGrid } from "@mantine/core";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ErrorBanner } from "../components/ErrorBanner/Error";
@@ -141,12 +141,13 @@ export default function Posts({ searchParams }: PageProps) {
           </Group>
         </SimpleGrid>
       )}
-      <SimpleGrid>
-        {posts.postDto.map((post, index) => (
-          <PostInline {...post} key={index}></PostInline>
-        ))}
-      </SimpleGrid>
-
+      <Container strategy="grid" size={700}>
+        <SimpleGrid cols={4} minColWidth="300px" autoFlow="auto-fit">
+          {posts.postDto.map((post, index) => (
+            <PostInline {...post} key={index}></PostInline>
+          ))}
+        </SimpleGrid>
+      </Container>
       <Group justify="center">
         {pagination && posts.total > 0 && <AriesPagination {...pagination} />}
       </Group>
